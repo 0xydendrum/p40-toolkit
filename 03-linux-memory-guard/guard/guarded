@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Run a command inside a transient systemd user cgroup with hard RAM and swap
+# caps so a runaway local-LLM job is OOM-killed inside its own scope instead of
+# freezing the desktop.
+set -euo pipefail
+
+MEM=24
+SWAP=1
+
+usage() {
+  cat <<'EOF'
+Usage: guarded [--mem GB] [--swap GB] [--] COMMAND [ARGS...]
+
+Run COMMAND inside a transient systemd user scope with MemoryMax, MemoryHigh
+(90% of MemoryMax), and MemorySwapMax caps.
+
+Options:
+  --mem GB    Hard RAM limit in GiB (default: 24)
+  --swap GB   Hard swap limit in GiB (default: 1)
+  -h, --help  Show this help and exit
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --mem) [[ $# -ge 2 ]] || { echo "error: --mem requires a value" >&2; exit 2; }; MEM="$2"; shift 2 ;;
+    --swap) [[ $# -ge 2 ]] || { echo "error: --swap requires a value" >&2; exit 2; }; SWAP="$2"; shift 2 ;;
+    --) shift; break ;;
+    -h|--help) usage; exit 0 ;;
+    *) break ;;
+  esac
+done
+
+[[ "$MEM" =~ ^[0-9]+$ ]] && (( MEM > 0 )) || { echo "error: --mem must be a positive integer GiB" >&2; exit 2; }
+[[ "$SWAP" =~ ^[0-9]+$ ]] && (( SWAP >= 0 )) || { echo "error: --swap must be a non-negative integer GiB" >&2; exit 2; }
+[[ $# -gt 0 ]] || { echo "error: missing command to run" >&2; usage >&2; exit 2; }
+command -v systemd-run >/dev/null 2>&1 || { echo "error: systemd-run not found" >&2; exit 1; }
+
+MEM_HIGH_MIB=$(( MEM * 1024 * 9 / 10 ))
+exec systemd-run --user --scope --quiet \
+  -p "MemoryMax=${MEM}G" \
+  -p "MemorySwapMax=${SWAP}G" \
+  -p "MemoryHigh=${MEM_HIGH_MIB}M" \
+  -- "$@"

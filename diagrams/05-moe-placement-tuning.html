@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>p40-toolkit · MoE Expert Tiering &amp; Golden Rule</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --paper: #f4f2ec;
+      --paper-2: #e8e4da;
+      --ink: #1c2536;
+      --muted: #465367;
+      --soft: #556275;
+      --accent: #aa331f;
+      --link: #1e5a6b;
+      --rule: rgba(28, 37, 54, 0.13);
+      --sans: 'Geist', system-ui, -apple-system, sans-serif;
+      --serif: 'Instrument Serif', 'Noto Serif', Georgia, serif;
+      --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+    }
+    body { margin: 0; padding: 36px 24px; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    main { max-width: 1200px; min-width: 0; margin: 0 auto; }
+    header, footer { padding: 0 12px; }
+    .kicker { margin: 0 0 4px; font: 500 9px var(--mono); letter-spacing: 0.14em; color: var(--soft); text-transform: uppercase; }
+    h1 { margin: 4px 0 8px; font: 400 30px/1.12 var(--serif); letter-spacing: -0.02em; }
+    header p { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1120px; display: block; }
+    .eyebrow { font: 500 8px var(--mono); letter-spacing: 0.14em; fill: var(--soft); }
+    .node { font: 600 12px var(--sans); fill: var(--ink); }
+    .sub { font: 400 9px var(--mono); fill: var(--muted); }
+    .arrow-label { font: 400 8px var(--mono); letter-spacing: 0.06em; fill: var(--soft); }
+    .heading { font: 600 13px var(--sans); fill: var(--ink); }
+    .tick { font: 400 8px var(--mono); fill: var(--muted); }
+    .accent-txt { fill: var(--accent); font-weight: 600; }
+    footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--muted); font: 400 9px/1.6 var(--mono); }
+    @media print { body { padding: 0; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">05-moe-placement-tuning · Tiered Memory &amp; Golden Rule</p>
+    <h1>Keep hot experts in VRAM, pin warm experts in RAM, keep trunk off the P40</h1>
+    <p><code>expert-tiers.py</code> packs routed experts strictly by <code>llama-imatrix</code> routing frequency. Putting dense GDP trunk heads on the P40 helper pushes experts down to ~40 GB/s CPU RAM and loses end to end.</p>
+  </header>
+
+  <div class="diagram-container" tabindex="0" role="region" aria-label="MoE tiering diagram">
+    <svg viewBox="0 0 1120 440" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-labelledby="moe-title moe-desc">
+      <title id="moe-title">MoE expert tiering and Golden Rule comparison</title>
+      <desc id="moe-desc">Four-tier hierarchy moving from imatrix ranking to Lead VRAM, P40 Helper VRAM, pinned CPU RAM, and NVMe overflow, paired with a bar comparison showing 78.76 tok/s with experts + head shard on P40 versus 74.90 and 73.72 tok/s when trunk weights move onto the P40.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#465367"/>
+        </marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1e5a6b"/>
+        </marker>
+      </defs>
+
+      <rect width="1120" height="440" fill="#f4f2ec"/>
+
+      <!-- Upper band: 4 tiers -->
+      <rect x="32" y="28" width="1056" height="196" rx="8" fill="#e8e4da" stroke="rgba(28,37,54,0.16)" stroke-width="0.8"/>
+      <text x="52" y="48" class="eyebrow">01 / EXPERT-TIERS.PY RANKED PARTITION (HOT → COLD)</text>
+
+      <!-- Arrows between tiers -->
+      <line x1="276" y1="132" x2="308" y2="132" stroke="#1e5a6b" stroke-width="1.3" marker-end="url(#arrow-link)"/>
+      <line x1="532" y1="132" x2="564" y2="132" stroke="#465367" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="788" y1="132" x2="820" y2="132" stroke="#465367" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+      <!-- Tier 0 -->
+      <rect x="52" y="72" width="224" height="120" rx="6" fill="rgba(170,51,31,0.09)" stroke="#aa331f" stroke-width="1.2"/>
+      <rect x="64" y="84" width="52" height="12" rx="2" fill="none" stroke="rgba(170,51,31,0.55)" stroke-width="0.8"/>
+      <text x="90" y="93" text-anchor="middle" class="eyebrow">TIER 0</text>
+      <text x="68" y="118" class="node">Lead GPU VRAM</text>
+      <text x="68" y="136" class="sub">RTX 3060 · ~360 GB/s</text>
+      <text x="68" y="152" class="sub">Trunk + router + hottest</text>
+      <text x="68" y="168" class="sub">experts + 0.60 head shard</text>
+
+      <!-- Tier 1 -->
+      <rect x="308" y="72" width="224" height="120" rx="6" fill="#f4f2ec" stroke="#1e5a6b" stroke-width="1.2"/>
+      <rect x="320" y="84" width="52" height="12" rx="2" fill="none" stroke="rgba(30,90,107,0.5)" stroke-width="0.8"/>
+      <text x="346" y="93" text-anchor="middle" class="eyebrow">TIER 1</text>
+      <text x="324" y="118" class="node">P40 Helper VRAM</text>
+      <text x="324" y="136" class="sub">Tesla P40 · ~316 GB/s probe</text>
+      <text x="324" y="152" class="sub">Bulk routed experts +</text>
+      <text x="324" y="168" class="sub">0.40 head shard ONLY</text>
+
+      <!-- Tier 2 -->
+      <rect x="564" y="72" width="224" height="120" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <rect x="576" y="84" width="52" height="12" rx="2" fill="none" stroke="rgba(28,37,54,0.40)" stroke-width="0.8"/>
+      <text x="602" y="93" text-anchor="middle" class="eyebrow">TIER 2</text>
+      <text x="580" y="118" class="node">Pinned CPU RAM</text>
+      <text x="580" y="136" class="sub">DDR4 P-cores · ~40–43 GB/s</text>
+      <text x="580" y="152" class="sub">mlock + mincore verified</text>
+      <text x="580" y="168" class="sub">OMP_WAIT_POLICY=active</text>
+
+      <!-- Tier 3 -->
+      <rect x="820" y="72" width="248" height="120" rx="6" fill="#f4f2ec" stroke="#465367" stroke-width="1" stroke-dasharray="5,4"/>
+      <rect x="832" y="84" width="52" height="12" rx="2" fill="none" stroke="rgba(70,83,103,0.45)" stroke-width="0.8"/>
+      <text x="858" y="93" text-anchor="middle" class="eyebrow">TIER 3</text>
+      <text x="836" y="118" class="node">NVMe Overflow</text>
+      <text x="836" y="136" class="sub">Coldest tail · ~1–3 GB/s</text>
+      <text x="836" y="152" class="sub">Byte-range mmap slices</text>
+      <text x="836" y="168" class="sub">Never evicts Tier 2 pin</text>
+
+      <!-- Lower band: Golden Rule A/B bars -->
+      <rect x="32" y="252" width="1056" height="160" rx="8" fill="#f4f2ec" stroke="rgba(28,37,54,0.16)" stroke-width="0.8"/>
+      <text x="52" y="276" class="heading">02 / The Golden Rule — never place dense trunk heads on the P40 helper</text>
+      <text x="52" y="294" class="eyebrow">MEASURED DECODE TOK/S (HEAD SHARE 0.60 LEAD / 0.40 HELPER · ~49 EXPERT SLOTS LOST PER TRUNK HEAD ON P40)</text>
+
+      <text x="52" y="328" class="sub">Experts + 0.40 head shard (S0)</text>
+      <rect x="316" y="314" width="560" height="20" rx="2" fill="rgba(170,51,31,0.16)" stroke="#aa331f" stroke-width="1.2"/>
+      <text x="892" y="328" class="sub accent-txt">78.76 tok/s  (best)</text>
+
+      <text x="52" y="360" class="sub">With S4 trunk offload</text>
+      <rect x="316" y="346" width="532" height="20" rx="2" fill="rgba(70,83,103,0.18)" stroke="#465367" stroke-width="0.8"/>
+      <text x="864" y="360" class="sub">74.90 tok/s  (−4.9%)</text>
+
+      <text x="52" y="392" class="sub">With S6 / S8 trunk offload</text>
+      <rect x="316" y="378" width="524" height="20" rx="2" fill="rgba(70,83,103,0.15)" stroke="#465367" stroke-width="0.8"/>
+      <text x="856" y="392" class="sub">73.72 tok/s  (−6.4%)</text>
+
+      <text x="1088" y="428" text-anchor="end" class="sub">Keep KV cache f16 on Pascal (+23–38% vs q8_0 at 8K) · Enable GGML_CUDA_GRAPHS_PASCAL=1</text>
+    </svg>
+  </div>
+  <footer>p40-toolkit · Diagram 05 · Mineral Wada palette. Trunk weights displace P40 expert slots to ~40 GB/s CPU RAM.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>p40-toolkit · Hardware Setup &amp; Thermal Topology</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --paper: #f4f2ec;
+      --paper-2: #e8e4da;
+      --ink: #1c2536;
+      --muted: #465367;
+      --soft: #556275;
+      --accent: #aa331f;
+      --link: #1e5a6b;
+      --rule: rgba(28, 37, 54, 0.13);
+      --sans: 'Geist', system-ui, -apple-system, sans-serif;
+      --serif: 'Instrument Serif', 'Noto Serif', Georgia, serif;
+      --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+    }
+    body { margin: 0; padding: 36px 24px; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    main { max-width: 1200px; min-width: 0; margin: 0 auto; }
+    header, footer { padding: 0 12px; }
+    .kicker { margin: 0 0 4px; font: 500 9px var(--mono); letter-spacing: 0.14em; color: var(--soft); text-transform: uppercase; }
+    h1 { margin: 4px 0 8px; font: 400 30px/1.12 var(--serif); letter-spacing: -0.02em; }
+    header p { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1120px; display: block; }
+    .eyebrow { font: 500 8px var(--mono); letter-spacing: 0.14em; fill: var(--soft); }
+    .node { font: 600 12px var(--sans); fill: var(--ink); }
+    .sub { font: 400 9px var(--mono); fill: var(--muted); }
+    .arrow-label { font: 400 8px var(--mono); letter-spacing: 0.06em; fill: var(--soft); }
+    .heading { font: 600 13px var(--sans); fill: var(--ink); }
+    .tick { font: 400 8px var(--mono); fill: var(--muted); }
+    footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--muted); font: 400 9px/1.6 var(--mono); }
+    @media print { body { padding: 0; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">01-hardware-setup · Workstation Deployment</p>
+    <h1>Physical wiring, PCIe topology, and Tesla P40 power/thermal control</h1>
+    <p>Tesla P40 cards require a <strong>CPU-style 8-pin EPS-12V</strong> connector (never raw PCIe 8-pin), ducted passive airflow, Above-4G Decoding, and UUID-targeted <code>systemd</code> power caps.</p>
+  </header>
+
+  <div class="diagram-container" tabindex="0" role="region" aria-label="Hardware setup diagram">
+    <svg viewBox="0 0 1120 480" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-labelledby="hw-title hw-desc">
+      <title id="hw-title">Dual-GPU Tesla P40 and Ampere workstation hardware topology</title>
+      <desc id="hw-desc">Shows CPU and PCIe lanes connecting to the Ampere lead GPU (Gen4 x16) and Tesla P40 helper (Gen3 x4 chipset), EPS-12V power warning, ducted cooling, and UUID-targeted systemd power cap options at 135, 175, 200, and 250 watts.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#465367"/>
+        </marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#aa331f"/>
+        </marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1e5a6b"/>
+        </marker>
+      </defs>
+
+      <rect width="1120" height="480" fill="#f4f2ec"/>
+
+      <!-- Left Zone: Motherboard / PCIe / GPUs -->
+      <rect x="32" y="28" width="664" height="388" rx="8" fill="#e8e4da" stroke="rgba(28,37,54,0.16)" stroke-width="0.8"/>
+      <text x="48" y="48" class="eyebrow">HOST WORKSTATION · BIOS: ABOVE-4G ON, CSM OFF</text>
+
+      <!-- Right Zone: Power Cap & Thermal Profile -->
+      <rect x="728" y="28" width="360" height="388" rx="8" fill="#e8e4da" stroke="rgba(28,37,54,0.16)" stroke-width="0.8"/>
+      <text x="744" y="48" class="eyebrow">SYSTEMD POWER CAP &amp; THERMAL GUIDE</text>
+
+      <!-- Arrows (before nodes) -->
+      <!-- CPU -> Lead GPU -->
+      <line x1="280" y1="120" x2="184" y2="212" stroke="none"/>
+      <path d="M 272 152 V 176 Q 272 184 264 184 H 188 Q 180 184 180 192 V 212" fill="none" stroke="#1e5a6b" stroke-width="1.3" marker-end="url(#arrow-link)"/>
+      <rect x="132" y="164" width="84" height="12" rx="2" fill="#f4f2ec"/>
+      <text x="174" y="173" text-anchor="middle" class="arrow-label">GEN4 x16</text>
+
+      <!-- CPU -> Chipset -> P40 -->
+      <path d="M 416 152 V 176 Q 416 184 424 184 H 524 Q 532 184 532 192 V 212" fill="none" stroke="#465367" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <rect x="468" y="164" width="112" height="12" rx="2" fill="#f4f2ec"/>
+      <text x="524" y="173" text-anchor="middle" class="arrow-label">GEN3 x4 CHIPSET</text>
+
+      <!-- PSU EPS -> P40 -->
+      <line x1="532" y1="328" x2="532" y2="300" stroke="none"/>
+      <line x1="532" y1="336" x2="532" y2="300" stroke="#aa331f" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+      <rect x="544" y="312" width="108" height="12" rx="2" fill="#f4f2ec"/>
+      <text x="598" y="321" text-anchor="middle" class="arrow-label">8-PIN EPS-12V</text>
+
+      <!-- Fan/Duct -> P40 -->
+      <line x1="344" y1="256" x2="404" y2="256" stroke="#1e5a6b" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-link)"/>
+      <rect x="336" y="236" width="60" height="12" rx="2" fill="#f4f2ec"/>
+      <text x="366" y="245" text-anchor="middle" class="arrow-label">AIRFLOW</text>
+
+      <!-- P40 -> systemd box -->
+      <line x1="660" y1="256" x2="760" y2="128" stroke="none"/>
+      <path d="M 660 256 H 704 Q 712 256 712 248 V 124 Q 712 116 720 116 H 760" fill="none" stroke="#465367" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <rect x="676" y="100" width="64" height="12" rx="2" fill="#f4f2ec"/>
+      <text x="708" y="109" text-anchor="middle" class="arrow-label">BY UUID</text>
+
+      <!-- Nodes -->
+      <!-- CPU + RAM -->
+      <rect x="200" y="68" width="288" height="84" rx="6" fill="#f4f2ec"/>
+      <rect x="200" y="68" width="288" height="84" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <rect x="212" y="80" width="52" height="12" rx="2" fill="none" stroke="rgba(28,37,54,0.40)" stroke-width="0.8"/>
+      <text x="238" y="89" text-anchor="middle" class="eyebrow">HOST</text>
+      <text x="216" y="114" class="node">CPU &amp; Dual-Channel RAM</text>
+      <text x="216" y="132" class="sub">CUDA_DEVICE_ORDER=PCI_BUS_ID</text>
+
+      <!-- Lead GPU -->
+      <rect x="60" y="212" width="240" height="88" rx="6" fill="#f4f2ec"/>
+      <rect x="60" y="212" width="240" height="88" rx="6" fill="#f4f2ec" stroke="#1e5a6b" stroke-width="1"/>
+      <rect x="72" y="224" width="52" height="12" rx="2" fill="none" stroke="rgba(30,90,107,0.45)" stroke-width="0.8"/>
+      <text x="98" y="233" text-anchor="middle" class="eyebrow">GPU 0</text>
+      <text x="76" y="258" class="node">Ampere Lead (e.g. RTX 3060)</text>
+      <text x="76" y="276" class="sub">sm_86 · ~21 GB/s H2D · ReBAR</text>
+
+      <!-- Cooling Duct -->
+      <rect x="60" y="336" width="240" height="60" rx="6" fill="#f4f2ec"/>
+      <rect x="60" y="336" width="240" height="60" rx="6" fill="#f4f2ec" stroke="#465367" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="76" y="362" class="node">nct6687 PWM Fan Control</text>
+      <text x="76" y="378" class="sub">fans-max.sh · fans-auto.sh</text>
+
+      <!-- Note connecting duct visually -->
+      <line x1="300" y1="366" x2="344" y2="366" stroke="none"/>
+      <rect x="308" y="236" width="36" height="40" rx="4" fill="#f4f2ec" stroke="rgba(30,90,107,0.40)" stroke-width="0.8"/>
+      <text x="326" y="254" text-anchor="middle" class="eyebrow">FAN</text>
+      <text x="326" y="266" text-anchor="middle" class="eyebrow">DUCT</text>
+
+      <!-- Tesla P40 (FOCAL) -->
+      <rect x="404" y="212" width="256" height="88" rx="6" fill="#f4f2ec"/>
+      <rect x="404" y="212" width="256" height="88" rx="6" fill="rgba(170,51,31,0.09)" stroke="#aa331f" stroke-width="1.2"/>
+      <rect x="416" y="224" width="52" height="12" rx="2" fill="none" stroke="rgba(170,51,31,0.55)" stroke-width="0.8"/>
+      <text x="442" y="233" text-anchor="middle" class="eyebrow">GPU 1</text>
+      <text x="420" y="258" class="node">Tesla P40 24 GB (Passive)</text>
+      <text x="420" y="276" class="sub">sm_61 · ECC off · no ReBAR · no P2P</text>
+
+      <!-- PSU EPS Warning (FOCAL) -->
+      <rect x="404" y="336" width="256" height="60" rx="6" fill="#f4f2ec"/>
+      <rect x="404" y="336" width="256" height="60" rx="6" fill="rgba(170,51,31,0.09)" stroke="#aa331f" stroke-width="1.2"/>
+      <text x="420" y="362" class="node">CPU EPS-12V Adapter Only</text>
+      <text x="420" y="378" class="sub">NOT PCIe 8-pin (pinout differs: short risk!)</text>
+
+      <!-- Right Zone: systemd unit -->
+      <rect x="760" y="68" width="296" height="104" rx="6" fill="#f4f2ec"/>
+      <rect x="760" y="68" width="296" height="104" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="776" y="92" class="node">install-p40-cap.sh</text>
+      <text x="776" y="110" class="sub">nvidia-smi -i GPU-UUID -pm 1</text>
+      <text x="776" y="126" class="sub">nvidia-smi -i GPU-UUID -pl 200</text>
+      <text x="776" y="142" class="sub">nvidia-smi -i GPU-UUID -ac 3615,1531</text>
+      <text x="776" y="158" class="sub">systemctl restart p40-power-cap</text>
+
+      <!-- Thermal power bars -->
+      <text x="760" y="204" class="heading">Power cap vs decode retention</text>
+      <text x="760" y="220" class="eyebrow">P40_BURN.SH · 87 C WATCHDOG</text>
+
+      <rect x="760" y="236" width="296" height="1" fill="rgba(28,37,54,0.13)"/>
+      <text x="760" y="258" class="sub">135 W</text>
+      <rect x="812" y="246" width="140" height="16" rx="2" fill="rgba(70,83,103,0.22)" stroke="#465367" stroke-width="0.8"/>
+      <text x="960" y="258" class="tick">coolest / quiet</text>
+
+      <text x="760" y="290" class="sub">175 W</text>
+      <rect x="812" y="278" width="176" height="16" rx="2" fill="rgba(30,90,107,0.20)" stroke="#1e5a6b" stroke-width="0.8"/>
+      <text x="996" y="290" class="tick">~96% dense</text>
+
+      <text x="760" y="322" class="sub">200 W</text>
+      <rect x="812" y="310" width="192" height="16" rx="2" fill="rgba(170,51,31,0.16)" stroke="#aa331f" stroke-width="1"/>
+      <text x="1012" y="322" class="tick">~98% rec.</text>
+
+      <text x="760" y="354" class="sub">250 W</text>
+      <rect x="812" y="342" width="204" height="16" rx="2" fill="rgba(70,83,103,0.15)" stroke="#465367" stroke-width="0.8"/>
+      <text x="1024" y="354" class="tick">stock</text>
+
+      <text x="760" y="392" class="sub">CUDA ≤12.x · R580 last branch (no -open).</text>
+      <text x="760" y="406" class="sub">Windows multi-GPU Code 12: HackFlags 0x600.</text>
+
+      <!-- Footer key -->
+      <line x1="32" y1="436" x2="1088" y2="436" stroke="rgba(28,37,54,0.13)" stroke-width="0.8"/>
+      <text x="32" y="460" class="eyebrow">KEY</text>
+      <rect x="72" y="450" width="16" height="12" rx="2" fill="rgba(170,51,31,0.09)" stroke="#aa331f" stroke-width="1"/>
+      <text x="96" y="460" class="sub">Hardware / safety focal items</text>
+      <line x1="300" y1="456" x2="328" y2="456" stroke="#1e5a6b" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+      <text x="340" y="460" class="sub">Direct link / airflow</text>
+      <text x="1088" y="460" text-anchor="end" class="sub">PCIe Gen3 x4 chipset caps P40 H2D to ~3.3 GB/s</text>
+    </svg>
+  </div>
+  <footer>p40-toolkit · Diagram 01 · Mineral Wada palette. Check adapter pinout with a multimeter before powering any Tesla P40.</footer>
+</main>
+</body>
+</html>

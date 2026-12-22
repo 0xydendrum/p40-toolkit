@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1120" height="440" viewBox="0 0 1120 440" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-labelledby="mx-title mx-desc" id="d-06-sm61-mxfp4-pipeline-root">
+      <title id="mx-title">sm_61 fused MXFP4 kernel and cross-GPU mapped lane synchronization</title>
+      <desc id="mx-desc">Top band shows the fused w1 DP4A s8xs8, activation, shared-memory u8 quantize, w2 dp4a.u32.s32 u8xs8, and slot-order audited combine. Bottom band shows COPY 62.8 us vs MAPPED 43.9 us per layer using cuStreamWaitValue32 GEQ waits and fused 16-byte prologue.</desc>
+      <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-06-sm61-mxfp4-pipeline-root { color-scheme: light;
+      --paper: #f4f2ec;
+      --paper-2: #e8e4da;
+      --ink: #1c2536;
+      --muted: #465367;
+      --soft: #556275;
+      --accent: #aa331f;
+      --link: #1e5a6b;
+      --rule: rgba(28, 37, 54, 0.13);
+      --sans: 'Geist', system-ui, -apple-system, sans-serif;
+      --serif: 'Instrument Serif', 'Noto Serif', Georgia, serif;
+      --mono: 'Geist Mono', ui-monospace, Menlo, monospace; }
+      #d-06-sm61-mxfp4-pipeline-root { color: var(--ink); font-family: var(--sans); }
+      #d-06-sm61-mxfp4-pipeline-root .kicker { margin: 0 0 4px; font: 500 9px var(--mono); letter-spacing: 0.14em; color: var(--soft); text-transform: uppercase; }
+      #d-06-sm61-mxfp4-pipeline-root .diagram-container { width: 100%; overflow-x: auto; }
+      #d-06-sm61-mxfp4-pipeline-root .node { font: 600 12px var(--sans); fill: var(--ink); }
+      #d-06-sm61-mxfp4-pipeline-root .sub { font: 400 9px var(--mono); fill: var(--muted); }
+      #d-06-sm61-mxfp4-pipeline-root .arrow-label { font: 400 8px var(--mono); letter-spacing: 0.06em; fill: var(--soft); }
+      #d-06-sm61-mxfp4-pipeline-root .heading { font: 600 13px var(--sans); fill: var(--ink); }</style>
+        <marker id="d-06-sm61-mxfp4-pipeline-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#465367"/>
+        </marker>
+        <marker id="d-06-sm61-mxfp4-pipeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#aa331f"/>
+        </marker>
+        <marker id="d-06-sm61-mxfp4-pipeline-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1e5a6b"/>
+        </marker>
+      </defs>
+
+      <rect width="1120" height="440" fill="#f4f2ec"/>
+
+      <!-- Band 1: Fused MXFP4 Kernel -->
+      <rect x="32" y="28" width="1056" height="176" rx="8" fill="#e8e4da" stroke="#1c2536" stroke-width="0.8" stroke-opacity="0.16"/>
+      <text x="52" y="48" class="eyebrow">01 / NC_MX.CU · ONE CTA = 256 HIDDEN UNITS · 16 CHUNKS PER EXPERT (81% OF P40 PROBE)</text>
+
+      <!-- Pipeline arrows -->
+      <line x1="232" y1="124" x2="264" y2="124" stroke="#465367" stroke-width="1.2" marker-end="url(#d-06-sm61-mxfp4-pipeline-arrow)"/>
+      <line x1="440" y1="124" x2="472" y2="124" stroke="#aa331f" stroke-width="1.3" marker-end="url(#d-06-sm61-mxfp4-pipeline-arrow-accent)"/>
+      <line x1="648" y1="124" x2="680" y2="124" stroke="#aa331f" stroke-width="1.3" marker-end="url(#d-06-sm61-mxfp4-pipeline-arrow-accent)"/>
+      <line x1="856" y1="124" x2="888" y2="124" stroke="#1e5a6b" stroke-width="1.2" marker-end="url(#d-06-sm61-mxfp4-pipeline-arrow-link)"/>
+
+      <!-- Stage 1 -->
+      <rect x="52" y="72" width="180" height="104" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="68" y="100" class="node">1. Split Load + LUT</text>
+      <text x="68" y="120" class="sub">W1Q[kb][row][16]</text>
+      <text x="68" y="136" class="sub">__byte_perm E2M1</text>
+      <text x="68" y="152" class="sub">(ggml table pattern)</text>
+
+      <!-- Stage 2 (FOCAL) -->
+      <rect x="264" y="72" width="176" height="104" rx="6" fill="#aa331f" stroke="#aa331f" stroke-width="1.2" fill-opacity="0.09"/>
+      <text x="280" y="100" class="node">2. w1 DP4A s8×s8</text>
+      <text x="280" y="120" class="sub">__dp4a (sm_61+)</text>
+      <text x="280" y="136" class="sub">sm_60 reg fallback</text>
+      <text x="280" y="152" class="sub">tree8 block sum</text>
+
+      <!-- Stage 3 -->
+      <rect x="472" y="72" width="176" height="104" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="488" y="100" class="node">3. Act + u8 Quant</text>
+      <text x="488" y="120" class="sub">ReLU(16 tanh(h/16))^2</text>
+      <text x="488" y="136" class="sub">uint8 in smem</text>
+      <text x="488" y="152" class="sub">0 global round trip</text>
+
+      <!-- Stage 4 (FOCAL) -->
+      <rect x="680" y="72" width="176" height="104" rx="6" fill="#aa331f" stroke="#aa331f" stroke-width="1.2" fill-opacity="0.09"/>
+      <text x="696" y="100" class="node">4. w2 DP4A u8×s8</text>
+      <text x="696" y="120" class="sub">dp4a.u32.s32</text>
+      <text x="696" y="136" class="sub">W2Q 8-blk slice</text>
+      <text x="696" y="152" class="sub">direct cov[slot]=1</text>
+
+      <!-- Stage 5 -->
+      <rect x="888" y="72" width="180" height="104" rx="6" fill="#f4f2ec" stroke="#1e5a6b" stroke-width="1.2"/>
+      <text x="904" y="100" class="node">5. Slot Combine</text>
+      <text x="904" y="120" class="sub">Router order k=0..9</text>
+      <text x="904" y="136" class="sub">RMSNorm + audit</text>
+      <text x="904" y="152" class="sub">dup/gap → *d_err</text>
+
+      <!-- Band 2: MAPPED Cross-GPU Sync -->
+      <rect x="32" y="232" width="1056" height="168" rx="8" fill="#f4f2ec" stroke="#1c2536" stroke-width="0.8" stroke-opacity="0.16"/>
+      <text x="52" y="256" class="heading">02 / Mapped transport &amp; cuStreamWaitValue32 overlap (no P2P between 3060 &amp; P40)</text>
+
+      <!-- Transport boxes -->
+      <rect x="52" y="276" width="224" height="92" rx="6" fill="#e8e4da" stroke="#1c2536" stroke-width="1"/>
+      <text x="68" y="302" class="node">Lead Mirror Publish</text>
+      <text x="68" y="320" class="sub">1 kernel: x / ids / w</text>
+      <text x="68" y="336" class="sub">→ pinned mapped host</text>
+      <text x="68" y="352" class="sub">__threadfence_system + seq</text>
+
+      <line x1="276" y1="322" x2="316" y2="322" stroke="#1e5a6b" stroke-width="1.3" marker-end="url(#d-06-sm61-mxfp4-pipeline-arrow-link)"/>
+
+      <rect x="316" y="276" width="256" height="92" rx="6" fill="#f4f2ec" stroke="#1e5a6b" stroke-width="1.2"/>
+      <text x="332" y="302" class="node">P40 Fused Prologue (16 B)</text>
+      <text x="332" y="320" class="sub">uint4 reads (60 → ~10 us)</text>
+      <text x="332" y="336" class="sub">zero cov + dedup item list</text>
+      <text x="332" y="352" class="sub">cov store (42 → ~8 us)</text>
+
+      <line x1="572" y1="322" x2="612" y2="322" stroke="#465367" stroke-width="1.2" marker-end="url(#d-06-sm61-mxfp4-pipeline-arrow)"/>
+
+      <rect x="612" y="276" width="224" height="92" rx="6" fill="#e8e4da" stroke="#1c2536" stroke-width="1"/>
+      <text x="628" y="302" class="node">Flag Waits (No Stall)</text>
+      <text x="628" y="320" class="sub">cuStreamWaitValue32 GEQ</text>
+      <text x="628" y="336" class="sub">fallback: 2 s spin kernel</text>
+      <text x="628" y="352" class="sub">CPU lane wakes on seq</text>
+
+      <!-- Timing comparison mini-box -->
+      <rect x="864" y="276" width="204" height="92" rx="6" fill="#aa331f" stroke="#aa331f" stroke-width="1" fill-opacity="0.09"/>
+      <text x="880" y="300" class="eyebrow">T=1 LAYER OVERHEAD</text>
+      <text x="880" y="320" class="sub">COPY:   62.8 us/layer</text>
+      <text x="880" y="336" class="sub">MAPPED: 43.9 us/layer</text>
+      <text x="880" y="354" class="sub">overlap: 134.7 vs 197.3 us</text>
+
+      <text x="32" y="424" class="sub">Build flags: --fmad=false (CUDA) · -ffp-contract=off (host) · no fast-math · MIT licensed.</text>
+    </svg>

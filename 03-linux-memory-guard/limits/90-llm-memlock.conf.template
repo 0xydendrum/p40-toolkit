@@ -1,0 +1,8 @@
+# Allow a specific user to mlock a pinned MoE expert tier / mapped CUDA buffers
+# so cold disk reads cannot evict hot weights. Units are KiB.
+# Replace __USER__ and __MEMLOCK_KIB__ (or use install-memlock.sh).
+#
+# Undo:
+#   sudo rm /etc/security/limits.d/90-llm-memlock.conf  (applies on next login)
+__USER__ soft memlock __MEMLOCK_KIB__
+__USER__ hard memlock __MEMLOCK_KIB__

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.venv/
+
+# C / C++ / CUDA build artifacts
+build/
+*.o
+*.so
+*.a
+*.out
+04-diagnostics-probes/pcie-bench
+04-diagnostics-probes/ram-stream
+
+# Local run outputs and backups
+runs/
+*.log
+*.csv
+*.jsonl
+*.reg
+*.bak
+.env
+tests/.private-denylist
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1100" height="400" viewBox="0 0 1100 400" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-labelledby="pr-title pr-desc" id="d-04-diagnostics-probes-root">
+      <title id="pr-title">Diagnostics probes mapped to hardware subsystems</title>
+      <desc id="pr-desc">Maps nvml-audit.py, pcie-bench.cu, ram-stream.c, io-probe.py, gguf-mix.py, and bench-openai-tps.py to GPU clocks, PCIe/P2P links, host RAM, NVMe storage, model weights, and end-to-end server throughput.</desc>
+      <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-04-diagnostics-probes-root { color-scheme: light;
+      --paper: #f4f2ec;
+      --paper-2: #e8e4da;
+      --ink: #1c2536;
+      --muted: #465367;
+      --soft: #556275;
+      --accent: #aa331f;
+      --link: #1e5a6b;
+      --rule: rgba(28, 37, 54, 0.13);
+      --sans: 'Geist', system-ui, -apple-system, sans-serif;
+      --serif: 'Instrument Serif', 'Noto Serif', Georgia, serif;
+      --mono: 'Geist Mono', ui-monospace, Menlo, monospace; }
+      #d-04-diagnostics-probes-root { color: var(--ink); font-family: var(--sans); }
+      #d-04-diagnostics-probes-root .kicker { margin: 0 0 4px; font: 500 9px var(--mono); letter-spacing: 0.14em; color: var(--soft); text-transform: uppercase; }
+      #d-04-diagnostics-probes-root .diagram-container { width: 100%; overflow-x: auto; }
+      #d-04-diagnostics-probes-root .node { font: 600 12px var(--sans); fill: var(--ink); }
+      #d-04-diagnostics-probes-root .sub { font: 400 9px var(--mono); fill: var(--muted); }
+      #d-04-diagnostics-probes-root .arrow-label { font: 400 8px var(--mono); letter-spacing: 0.06em; fill: var(--soft); }
+      #d-04-diagnostics-probes-root .val { font: 600 11px var(--mono); fill: var(--ink); }
+      #d-04-diagnostics-probes-root .val-accent { font: 600 11px var(--mono); fill: var(--accent); }</style>
+        <marker id="d-04-diagnostics-probes-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#465367"/>
+        </marker>
+        <marker id="d-04-diagnostics-probes-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#1e5a6b"/>
+        </marker>
+      </defs>
+
+      <rect width="1100" height="400" fill="#f4f2ec"/>
+
+      <!-- Zones -->
+      <rect x="32" y="28" width="280" height="316" rx="8" fill="#e8e4da" stroke="#1c2536" stroke-width="0.8" stroke-opacity="0.16"/>
+      <rect x="344" y="28" width="412" height="316" rx="8" fill="#e8e4da" stroke="#1c2536" stroke-width="0.8" stroke-opacity="0.16"/>
+      <rect x="788" y="28" width="280" height="316" rx="8" fill="#e8e4da" stroke="#1c2536" stroke-width="0.8" stroke-opacity="0.16"/>
+      <text x="48" y="48" class="eyebrow">PROBE TOOL</text>
+      <text x="360" y="48" class="eyebrow">MEASURED SUBSYSTEM &amp; REFERENCE</text>
+      <text x="804" y="48" class="eyebrow">DECISION UNLOCKED</text>
+
+      <!-- Horizontal connectors row by row -->
+      <g stroke="#465367" stroke-width="1.1" marker-end="url(#d-04-diagnostics-probes-arrow)">
+        <line x1="292" y1="92" x2="364" y2="92"/>
+        <line x1="292" y1="148" x2="364" y2="148"/>
+        <line x1="292" y1="204" x2="364" y2="204"/>
+        <line x1="292" y1="260" x2="364" y2="260"/>
+        <line x1="292" y1="312" x2="364" y2="312"/>
+      </g>
+      <g stroke="#1e5a6b" stroke-width="1.1" marker-end="url(#d-04-diagnostics-probes-arrow-link)">
+        <line x1="736" y1="92" x2="808" y2="92"/>
+        <line x1="736" y1="148" x2="808" y2="148"/>
+        <line x1="736" y1="204" x2="808" y2="204"/>
+        <line x1="736" y1="260" x2="808" y2="260"/>
+        <line x1="736" y1="312" x2="808" y2="312"/>
+      </g>
+
+      <!-- Row 1: nvml-audit.py -->
+      <rect x="52" y="68" width="240" height="44" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="68" y="94" class="node">nvml-audit.py</text>
+      <rect x="364" y="68" width="372" height="44" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="380" y="88" class="sub">P-states · VF offset bounds · ECC · PCIe gen/width</text>
+      <text x="380" y="102" class="val">P40: P0 0..0 offset | 3060: P2 -2000..+6000</text>
+      <rect x="808" y="68" width="240" height="44" rx="6" fill="#f4f2ec" stroke="#1e5a6b" stroke-width="1"/>
+      <text x="824" y="94" class="sub">Safe tuning headroom</text>
+
+      <!-- Row 2: pcie-bench.cu -->
+      <rect x="52" y="124" width="240" height="44" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="68" y="150" class="node">pcie-bench.cu</text>
+      <rect x="364" y="124" width="372" height="44" rx="6" fill="#aa331f" stroke="#aa331f" stroke-width="1.2" fill-opacity="0.09"/>
+      <text x="380" y="144" class="sub">H2D/D2H pinned + pageable + P2P check</text>
+      <text x="380" y="158" class="val-accent">3060 21 GB/s · P40 3.3 GB/s · P2P = NO (2.8 GB/s)</text>
+      <rect x="808" y="124" width="240" height="44" rx="6" fill="#f4f2ec" stroke="#1e5a6b" stroke-width="1"/>
+      <text x="824" y="150" class="sub">COPY vs MAPPED transport</text>
+
+      <!-- Row 3: ram-stream.c -->
+      <rect x="52" y="180" width="240" height="44" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="68" y="206" class="node">ram-stream.c</text>
+      <rect x="364" y="180" width="372" height="44" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="380" y="200" class="sub">STREAM triad: P-cores vs E-cores vs all</text>
+      <text x="380" y="214" class="val">6P 43.0 · 12P 40.4 · 8E 30.9 · all 37.1 GB/s</text>
+      <rect x="808" y="180" width="240" height="44" rx="6" fill="#f4f2ec" stroke="#1e5a6b" stroke-width="1"/>
+      <text x="824" y="206" class="sub">CPU lane thread pinning</text>
+
+      <!-- Row 4: io-probe.py -->
+      <rect x="52" y="236" width="240" height="44" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="68" y="262" class="node">io-probe.py</text>
+      <rect x="364" y="236" width="372" height="44" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="380" y="256" class="sub">Cold rand4k (QD 1/4/16) + seq1m (fadvise)</text>
+      <text x="380" y="270" class="val">IOPS · p50/p99 us · MB/s</text>
+      <rect x="808" y="236" width="240" height="44" rx="6" fill="#f4f2ec" stroke="#1e5a6b" stroke-width="1"/>
+      <text x="824" y="262" class="sub">NVMe spill viability</text>
+
+      <!-- Row 5: gguf-mix.py + bench-openai-tps.py -->
+      <rect x="52" y="292" width="240" height="40" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="68" y="316" class="node">gguf-mix · bench-tps</text>
+      <rect x="364" y="292" width="372" height="40" rx="6" fill="#f4f2ec" stroke="#1c2536" stroke-width="1"/>
+      <text x="380" y="316" class="sub">Quant share (FP16 vs INT8) + SSE tok/s</text>
+      <rect x="808" y="292" width="240" height="40" rx="6" fill="#f4f2ec" stroke="#1e5a6b" stroke-width="1"/>
+      <text x="824" y="316" class="sub">P40 kernel fit &amp; A/B check</text>
+
+      <text x="32" y="374" class="sub">Focal highlight: lack of P2P and asymmetric PCIe x16 vs x4 shape every multi-GPU placement choice.</text>
+      <text x="1068" y="374" text-anchor="end" class="eyebrow">STRICTLY READ-ONLY</text>
+    </svg>

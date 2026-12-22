@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Check shell script syntax
+        run: |
+          for s in \
+            01-hardware-setup/p40-power-cap/install-p40-cap.sh \
+            01-hardware-setup/p40-power-cap/uninstall-p40-cap.sh \
+            01-hardware-setup/p40-burn/p40-burn.sh \
+            01-hardware-setup/cooling/fans-max.sh \
+            01-hardware-setup/cooling/fans-auto.sh \
+            02-ampere-tuning/ampere-mem-sweep.sh \
+            03-linux-memory-guard/limits/install-memlock.sh \
+            03-linux-memory-guard/guard/guarded; do
+            bash -n "$s"
+          done
+
+      - name: Byte-compile Python scripts
+        run: |
+          python -m py_compile \
+            03-linux-memory-guard/guard/memguard.py \
+            03-linux-memory-guard/cache/evict-page-cache.py \
+            04-diagnostics-probes/nvml-audit.py \
+            04-diagnostics-probes/io-probe.py \
+            04-diagnostics-probes/gguf-mix.py \
+            04-diagnostics-probes/bench-openai-tps.py \
+            05-moe-placement-tuning/expert-tiers.py \
+            tests/test_toolkit.py
+
+      - name: Validate exported SVGs
+        run: |
+          python - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          svgs = sorted(pathlib.Path("diagrams").glob("*.svg"))
+          assert len(svgs) == 8, f"expected 8 svgs, found {len(svgs)}"
+          for s in svgs:
+              ET.parse(s)
+              print(f"OK {s}")
+          PY
+
+      - name: Build CPU diagnostics probe
+        run: make -C 04-diagnostics-probes ram-stream
+
+      - name: Build and run CPU kernel tests
+        run: make -C 06-sm61-hetero-kernels test-cpu
+
+      - name: Run pure-Python test & privacy gate suite
+        run: pytest -v tests/test_toolkit.py
